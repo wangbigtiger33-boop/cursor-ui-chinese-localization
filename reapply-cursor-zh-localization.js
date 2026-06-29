@@ -204,6 +204,19 @@ function buildReplacements() {
     ["Search skills, rules, subagents, MCPs, and hooks", "搜索技能、规则、子智能体、MCP 和 hooks", 4],
   ];
 
+  const mobileCompanionText = [
+    ["Remote Control", "远程控制", 12],
+    ["Move to Cloud", "移至云端", 12],
+    ["Move to cloud", "移至云端", 12],
+    ["Keep Computer Awake", "保持电脑唤醒", 6],
+    ["Keep computer awake", "保持电脑唤醒", 6],
+    ["Keep your computer awake so agents stay reachable while you are away", "让电脑保持唤醒，这样你离开时智能体仍可被访问", 4],
+    ["Open in Cursor for iOS", "在 Cursor for iOS 中打开", 4],
+    ["Continue on your phone", "在手机上继续", 4],
+    ["Continue on your computer", "在电脑上继续", 4],
+    ["Direct this agent from your phone", "从手机控制此智能体", 4],
+  ];
+
   const exactMenuPairs = [
     ['{key:"today",label:"Today",sectionIcon:"clock"}', '{key:"today",label:"今天",sectionIcon:"clock"}'],
     ['{key:"yesterday",label:"Yesterday",sectionIcon:"clock"}', '{key:"yesterday",label:"昨天",sectionIcon:"clock"}'],
@@ -241,19 +254,23 @@ function buildReplacements() {
     ['{mode:"off",label:"Off",icon:"circle"}', '{mode:"off",label:"关闭",icon:"circle"}'],
   ];
 
-  return { exactUiSnippets, limitedVisibleText, exactMenuPairs };
+  return { exactUiSnippets, limitedVisibleText, mobileCompanionText, exactMenuPairs };
 }
 
 function applyPatches(source, options) {
   const stats = { patched: [], skipped: [], tooBroad: [] };
   let output = source;
-  const { exactUiSnippets, limitedVisibleText, exactMenuPairs } = buildReplacements();
+  const { exactUiSnippets, limitedVisibleText, mobileCompanionText, exactMenuPairs } = buildReplacements();
 
   for (const [from, to] of exactUiSnippets) {
     output = replaceAllExact(output, from, to, from, stats);
   }
 
   for (const [from, to, maxCount] of limitedVisibleText) {
+    output = replaceAllLimited(output, from, to, from, maxCount, stats);
+  }
+
+  for (const [from, to, maxCount] of mobileCompanionText) {
     output = replaceAllLimited(output, from, to, from, maxCount, stats);
   }
 
